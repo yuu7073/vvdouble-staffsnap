@@ -3,371 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VV DOUBLE 門市實穿照上傳工具</title>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+<meta name="robots" content="noindex, nofollow">
+<title>VV DOUBLE 門市拍攝</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
-    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    background: #f7f5f2;
-    color: #333;
-    padding: 24px 16px 80px;
+    background: #F4F5F7;
+    color: #1F2430;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
   }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  h1 { font-size: 20px; letter-spacing: 2px; margin-bottom: 4px; }
-  .sub { font-size: 13px; color: #999; margin-bottom: 24px; }
   .card {
-    background: #fff; border: 1px solid #e8e4de; border-radius: 12px;
-    padding: 20px; margin-bottom: 20px;
+    background: #fff;
+    border: 1px solid #E3E5EA;
+    border-radius: 12px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
   }
-  .field { margin-bottom: 16px; }
-  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-  .field .hint { font-weight: 400; color: #b0a89e; font-size: 12px; margin-left: 6px; }
-  .field input[type="text"], .field input[type="number"], .field select, .field textarea {
-    width: 100%; padding: 10px 12px; border: 1px solid #ddd6cd; border-radius: 8px;
-    font-size: 15px; font-family: inherit; background: #fff;
+  .icon { width: 36px; height: 36px; margin: 0 auto 18px; display: block; }
+  .icon path, .icon rect { fill: none; stroke: #1F2430; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .brand { font-size: 11px; letter-spacing: 2px; color: #6A7085; margin-bottom: 8px; }
+  h1 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
+  .chip {
+    display: inline-block;
+    font-size: 12.5px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #1F2430;
+    color: #fff;
+    margin-bottom: 16px;
   }
-  .field textarea { resize: vertical; min-height: 60px; }
-  .row2 { display: flex; gap: 12px; }
-  .row2 .field { flex: 1; }
-  #dropzone {
-    border: 2px dashed #d8cfc2; border-radius: 12px; padding: 28px 16px;
-    text-align: center; color: #a89e90; cursor: pointer; transition: 0.15s;
-    font-size: 14px; margin-bottom: 16px;
-  }
-  #dropzone.drag { border-color: #f0a500; background: #fffaf0; color: #c98d00; }
-  #dropzone .big { font-size: 30px; margin-bottom: 6px; }
-  #preview { display: none; text-align: center; margin-bottom: 16px; }
-  #preview img { max-width: 200px; max-height: 260px; border-radius: 10px; border: 1px solid #eee; }
-  #preview .size { font-size: 12px; color: #999; margin-top: 6px; }
-  #btn-submit {
-    width: 100%; padding: 14px; border: none; border-radius: 10px;
-    background: #222; color: #fff; font-size: 16px; font-weight: 700;
-    letter-spacing: 3px; cursor: pointer;
-  }
-  #btn-submit:disabled { background: #ccc; cursor: not-allowed; }
-  #msg { text-align: center; font-size: 14px; margin-top: 12px; min-height: 20px; }
-  #msg.ok { color: #2e7d32; }
-  #msg.err { color: #c62828; }
-  h2 { font-size: 16px; margin: 28px 0 12px; letter-spacing: 1px; }
-  #search { width: 100%; padding: 10px 12px; border: 1px solid #ddd6cd; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
-  .post {
-    display: flex; gap: 12px; background: #fff; border: 1px solid #e8e4de;
-    border-radius: 10px; padding: 10px; margin-bottom: 10px; align-items: center;
-  }
-  .post img { width: 60px; height: 78px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
-  .post .info { flex: 1; font-size: 13px; line-height: 1.6; min-width: 0; }
-  .post .info .who { font-weight: 700; }
-  .post .info .codes { color: #b08d3e; word-break: break-all; }
-  .post .info .note { color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .post button {
-    border: 1px solid #e0d5c5; background: #fff; color: #c62828; border-radius: 8px;
-    padding: 8px 12px; font-size: 13px; cursor: pointer; flex-shrink: 0;
-  }
-  #gate {
-    position: fixed; inset: 0; background: #f7f5f2; z-index: 99;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  }
-  #gate input { padding: 12px 16px; border: 1px solid #ddd6cd; border-radius: 10px; font-size: 16px; text-align: center; }
-  #gate button { padding: 12px 32px; border: none; border-radius: 10px; background: #222; color: #fff; font-size: 15px; cursor: pointer; letter-spacing: 2px; }
-  #gate .g-err { color: #c62828; font-size: 13px; min-height: 18px; }
+  p { font-size: 12.5px; line-height: 1.8; color: #6A7085; }
 </style>
 </head>
 <body>
-
-<div id="gate" style="display:none">
-  <div style="font-size:18px; font-weight:700; letter-spacing:2px;">VV DOUBLE 實穿照上傳</div>
-  <input type="password" id="gate-pass" placeholder="輸入管理密碼">
-  <button id="gate-btn">進入</button>
-  <div class="g-err" id="gate-err"></div>
-</div>
-
-<div class="wrap" id="app" style="display:none">
-  <h1>門市實穿照上傳</h1>
-  <div class="sub">上傳後照片會自動出現在對應貨號的商品頁「門市店員實穿」區</div>
-
-  <div class="card">
-    <div id="dropzone">
-      <div class="big">📷</div>
-      <div>點擊選擇照片，或直接拖進來<br>（直式照片效果最好，會自動壓縮）</div>
-    </div>
-    <input type="file" id="file-input" accept="image/*" style="display:none">
-    <div id="preview"><img id="preview-img"><div class="size" id="preview-size"></div></div>
-
-    <div class="field">
-      <label>商品貨號 <span class="hint">多個貨號用逗號分隔，照片會出現在每個貨號的商品頁</span></label>
-      <input type="text" id="f-codes" placeholder="例：26su0713-030, 26su0801-010">
-    </div>
-    <div class="row2">
-      <div class="field">
-        <label>店員名字</label>
-        <input type="text" id="f-name" placeholder="例：Q萱">
-      </div>
-      <div class="field">
-        <label>身高 cm <span class="hint">選填</span></label>
-        <input type="number" id="f-height" placeholder="例：158">
-      </div>
-    </div>
-    <div class="row2">
-      <div class="field">
-        <label>門市</label>
-        <select id="f-store">
-          <option value="">— 選擇門市 —</option>
-          <option>忠孝門市</option>
-          <option>統一時代門市</option>
-          <option>桃園門市</option>
-          <option>一中門市</option>
-          <option>新一中門市</option>
-          <option>台南門市</option>
-          <option>高雄門市</option>
-          <option>總部</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>穿的尺寸 <span class="hint">選填</span></label>
-        <input type="text" id="f-size" placeholder="例：ML">
-      </div>
-    </div>
-    <div class="field">
-      <label>一句話穿搭說明 <span class="hint">選填</span></label>
-      <textarea id="f-note" placeholder="例：全鬆緊超好穿，搭白色上衣很顯瘦！"></textarea>
-    </div>
-    <button id="btn-submit">上 傳</button>
-    <div id="msg"></div>
-  </div>
-
-  <h2>已上傳的照片</h2>
-  <input type="text" id="search" placeholder="輸入貨號或店員名字篩選…">
-  <div id="post-list"></div>
-</div>
-
-<script>
-// ===== Firebase 初始化（共用 storyboard 專案）=====
-var firebaseConfig = {
-  apiKey: "AIzaSyDFP_pu6oWSFdKWF64J-0PDQCujRKlqiNs",
-  authDomain: "vvdouble-storyboard.firebaseapp.com",
-  databaseURL: "https://vvdouble-storyboard-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "vvdouble-storyboard",
-  storageBucket: "vvdouble-storyboard.firebasestorage.app",
-  messagingSenderId: "505264128604",
-  appId: "1:505264128604:web:ace4b7eaf550ddc9e3dc99"
-};
-firebase.initializeApp(firebaseConfig);
-var db = firebase.database();
-var storage = firebase.storage();
-
-// ===== 密碼閘門：讀 RTDB 的 staffsnaps/config/adminPass =====
-// 沒設定密碼時直接進入；要啟用密碼請在 Firebase 後台
-// staffsnaps/config/adminPass 填入密碼字串
-var gateEl = document.getElementById('gate');
-var appEl = document.getElementById('app');
-
-db.ref('staffsnaps/config/adminPass').once('value').then(function(snap) {
-  var pass = snap.val();
-  if (!pass || sessionStorage.getItem('vv_snap_ok') === '1') {
-    appEl.style.display = 'block';
-    initApp();
-  } else {
-    gateEl.style.display = 'flex';
-    document.getElementById('gate-btn').addEventListener('click', function() {
-      if (document.getElementById('gate-pass').value === String(pass)) {
-        sessionStorage.setItem('vv_snap_ok', '1');
-        gateEl.style.display = 'none';
-        appEl.style.display = 'block';
-        initApp();
-      } else {
-        document.getElementById('gate-err').textContent = '密碼錯誤';
-      }
-    });
-    document.getElementById('gate-pass').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') document.getElementById('gate-btn').click();
-    });
-  }
-});
-
-// ===== 主程式 =====
-var compressedBlob = null;
-
-function initApp() {
-  var dropzone = document.getElementById('dropzone');
-  var fileInput = document.getElementById('file-input');
-
-  dropzone.addEventListener('click', function() { fileInput.click(); });
-  dropzone.addEventListener('dragover', function(e) { e.preventDefault(); dropzone.classList.add('drag'); });
-  dropzone.addEventListener('dragleave', function() { dropzone.classList.remove('drag'); });
-  dropzone.addEventListener('drop', function(e) {
-    e.preventDefault();
-    dropzone.classList.remove('drag');
-    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-  });
-  fileInput.addEventListener('change', function() {
-    if (fileInput.files.length) handleFile(fileInput.files[0]);
-  });
-
-  document.getElementById('btn-submit').addEventListener('click', submitPost);
-  document.getElementById('search').addEventListener('input', renderList);
-
-  db.ref('staffsnaps/posts').orderByChild('ts').limitToLast(100).on('value', function(snap) {
-    allPosts = [];
-    snap.forEach(function(child) {
-      var p = child.val(); p.id = child.key;
-      allPosts.push(p);
-    });
-    allPosts.reverse();
-    renderList();
-  });
-}
-
-// 照片壓縮：最長邊 1080px、JPEG 0.82
-function handleFile(file) {
-  if (file.type.indexOf('image') !== 0) { showMsg('請選擇圖片檔', 'err'); return; }
-  var img = new Image();
-  var url = URL.createObjectURL(file);
-  img.onload = function() {
-    var MAX = 1080;
-    var w = img.width, h = img.height;
-    if (Math.max(w, h) > MAX) {
-      var ratio = MAX / Math.max(w, h);
-      w = Math.round(w * ratio); h = Math.round(h * ratio);
-    }
-    var canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = h;
-    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-    canvas.toBlob(function(blob) {
-      compressedBlob = blob;
-      document.getElementById('preview').style.display = 'block';
-      document.getElementById('preview-img').src = canvas.toDataURL('image/jpeg', 0.6);
-      document.getElementById('preview-size').textContent =
-        '壓縮後約 ' + Math.round(blob.size / 1024) + ' KB（' + w + '×' + h + '）';
-      URL.revokeObjectURL(url);
-    }, 'image/jpeg', 0.82);
-  };
-  img.src = url;
-}
-
-function showMsg(text, cls) {
-  var m = document.getElementById('msg');
-  m.textContent = text;
-  m.className = cls || '';
-}
-
-function submitPost() {
-  var codesRaw = document.getElementById('f-codes').value.trim();
-  var name = document.getElementById('f-name').value.trim();
-  var height = document.getElementById('f-height').value.trim();
-  var store = document.getElementById('f-store').value;
-  var size = document.getElementById('f-size').value.trim();
-  var note = document.getElementById('f-note').value.trim();
-
-  if (!compressedBlob) { showMsg('請先選擇照片', 'err'); return; }
-  if (!codesRaw) { showMsg('請填商品貨號', 'err'); return; }
-  if (!name) { showMsg('請填店員名字', 'err'); return; }
-
-  var codes = codesRaw.split(/[,，、\s]+/).map(function(c) {
-    return c.trim().toLowerCase();
-  }).filter(Boolean);
-  if (!codes.length) { showMsg('貨號格式不對', 'err'); return; }
-
-  var btn = document.getElementById('btn-submit');
-  btn.disabled = true;
-  showMsg('照片上傳中…');
-
-  var postId = db.ref('staffsnaps/posts').push().key;
-  var storagePath = 'staffsnaps/' + postId + '.jpg';
-  var sref = storage.ref(storagePath);
-
-  sref.put(compressedBlob, { contentType: 'image/jpeg' }).then(function() {
-    return sref.getDownloadURL();
-  }).then(function(photoURL) {
-    var ts = Date.now();
-    var products = {};
-    codes.forEach(function(c) { products[c] = true; });
-    var updates = {};
-    updates['staffsnaps/posts/' + postId] = {
-      img: photoURL, path: storagePath,
-      name: name, height: height, store: store, size: size, note: note,
-      products: products, ts: ts
-    };
-    codes.forEach(function(c) {
-      updates['staffsnaps/byProduct/' + c + '/' + postId] = ts;
-    });
-    return db.ref().update(updates);
-  }).then(function() {
-    showMsg('✅ 上傳完成！照片已上架到 ' + codes.join('、') + ' 的商品頁', 'ok');
-    compressedBlob = null;
-    document.getElementById('preview').style.display = 'none';
-    document.getElementById('f-codes').value = '';
-    document.getElementById('f-note').value = '';
-    document.getElementById('file-input').value = '';
-    btn.disabled = false;
-  }).catch(function(err) {
-    btn.disabled = false;
-    if (err && String(err.code).indexOf('unauthorized') > -1) {
-      showMsg('❌ Storage 權限未開通，請先到 Firebase 後台更新 Storage 規則', 'err');
-    } else {
-      showMsg('❌ 上傳失敗：' + (err.message || err), 'err');
-    }
-  });
-}
-
-// ===== 已上傳列表 =====
-var allPosts = [];
-
-function renderList() {
-  var q = document.getElementById('search').value.trim().toLowerCase();
-  var listEl = document.getElementById('post-list');
-  listEl.innerHTML = '';
-  var shown = allPosts.filter(function(p) {
-    if (!q) return true;
-    var codes = Object.keys(p.products || {}).join(' ');
-    return codes.indexOf(q) > -1 || (p.name || '').toLowerCase().indexOf(q) > -1;
-  });
-  if (!shown.length) {
-    listEl.innerHTML = '<div style="color:#aaa;font-size:13px;text-align:center;padding:20px">目前沒有照片</div>';
-    return;
-  }
-  shown.forEach(function(p) {
-    var div = document.createElement('div');
-    div.className = 'post';
-
-    var img = document.createElement('img');
-    img.src = p.img;
-    div.appendChild(img);
-
-    var info = document.createElement('div');
-    info.className = 'info';
-    var who = document.createElement('div');
-    who.className = 'who';
-    who.textContent = p.name + (p.height ? ' · ' + p.height + 'cm' : '') + (p.store ? ' · ' + p.store : '');
-    var codesDiv = document.createElement('div');
-    codesDiv.className = 'codes';
-    codesDiv.textContent = Object.keys(p.products || {}).join('、');
-    var noteDiv = document.createElement('div');
-    noteDiv.className = 'note';
-    noteDiv.textContent = p.note || '';
-    info.appendChild(who); info.appendChild(codesDiv); info.appendChild(noteDiv);
-    div.appendChild(info);
-
-    var del = document.createElement('button');
-    del.textContent = '刪除';
-    del.addEventListener('click', function() {
-      if (!confirm('確定刪除這張照片？商品頁上會立刻消失')) return;
-      var updates = {};
-      updates['staffsnaps/posts/' + p.id] = null;
-      Object.keys(p.products || {}).forEach(function(c) {
-        updates['staffsnaps/byProduct/' + c + '/' + p.id] = null;
-      });
-      db.ref().update(updates).then(function() {
-        if (p.path) storage.ref(p.path).delete().catch(function() {});
-      });
-    });
-    div.appendChild(del);
-
-    listEl.appendChild(div);
-  });
-}
-</script>
+  <main class="card">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+      <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+    </svg>
+    <div class="brand">VV DOUBLE</div>
+    <h1>門市拍攝</h1>
+    <div class="chip">已停用</div>
+    <p>這個工具已停止使用。</p>
+  </main>
 </body>
 </html>
